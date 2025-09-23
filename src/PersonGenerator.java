@@ -1,15 +1,47 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+import java.util.ArrayList;
+import java.util.Scanner;
+import java.nio.file.*;
+import java.io.*;
+import static java.nio.file.StandardOpenOption.CREATE;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+public class PersonGenerator {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+
+        // static-style helper
+        ArrayList<Person> people = new ArrayList<>();
+
+        // object-style helper
+        SafeInputObject sio = new SafeInputObject();
+
+        boolean done;
+        do {
+            // --- Static SafeInput calls ---
+            String ID        = SafeInput.getNonZeroLenString(in, "Enter ID");
+            String firstname = SafeInput.getNonZeroLenString(in, "Enter first name");
+
+            // --- Object SafeInput calls ---
+            String lastname  = sio.getNonZeroLenString("Enter last name");
+            String title     = sio.getNonZeroLenString("Enter title");
+            int yearOfBirth  = sio.getRangedInt("Enter year of birth", 1000, 9999);
+
+            people.add(new Person(ID, firstname, lastname, title, yearOfBirth));
+
+            done = SafeInput.getYNConfirm(in, "Are you done");
+        } while (!done);
+
+        File workingDirectory = new File(System.getProperty("user.dir"));
+        Path file = workingDirectory.toPath().resolve("Person.Test.Data.txt");
+
+        try (BufferedWriter writer =
+                     Files.newBufferedWriter(file, CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
+            for (Person p : people) {
+                writer.write(p.toCSV());
+                writer.newLine();
+            }
+            System.out.println("Data file written!");
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 }
